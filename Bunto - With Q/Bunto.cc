@@ -44,12 +44,11 @@ void sim::update(std::complex<double> z){
     r = std::abs(z); 
     varepsilon_0 = 0.5;
     if (r == 0){varepsilon_0 = 0.;}
-    omega_0 = 0.057; epsilon_0 = 1; V = omega_0/(2*epsilon_0*1e-24); omega_a = 7*omega_0; omega_e = omega_a + 2*omega_0; fa = f(omega_a); fe = f(omega_e); f0 = f(omega_0);
     double theta = std::arg(z);
     alpha_0 = std::polar(std::sqrt(n*(1.0-varepsilon_0)), 0.0);
     
     // double su = 1/std::sqrt(1 + tanh_r), sv = 1/std::sqrt(1 - tanh_r); // susv = su*sv = cosh(r), so prefactor*cosh(r) = 1/pi which is more nummerical stable;
-    double su = std::sqrt(0.5*(std::exp(-2.0*r) + 1.0)), sv = std::sqrt(0.5*(std::exp(2.0*r) + 1.0)); // ChatGPT. Verify later
+    double su = std::sqrt(0.5*(std::exp(-2.0*r) + 1.0)), sv = std::sqrt(0.5*(std::exp(2.0*r) + 1.0));
     std::complex<double> re, im;
     double cos_2 = std::cos(theta/2), sin_2 = std::sin(theta/2);
     
@@ -62,14 +61,12 @@ void sim::update(std::complex<double> z){
         std::complex<double> beta = alpha_0 + (su*cos_2*re - sv*sin_2*im) + std::complex<double>{0., 1.}*(su*sin_2*re + sv*cos_2*im);
         return Q(z)*beta*beta;
     };
-    auto f_a0_dagger_a0 = [&](std::complex<double> z){
+    auto f_a0_dagger_a0 = [&](std::complex<double> z){ // Eq. 4.54 in Quantum optics shows why we need "-1" when calculating this expectation value.
         re = std::real(z); im = std::imag(z);
         std::complex<double> beta = alpha_0 + (su*cos_2*re - sv*sin_2*im) + std::complex<double>{0., 1.}*(su*sin_2*re + sv*cos_2*im);
         return Q(z)*(std::norm(beta) - 1);
     };
-
-    double acc = 1e3, acc2 = acc*1e1;
     
-    a0_dagger_a0 = std::real(C_integrate_CC(f_a0_dagger_a0, -M, M, -L, L, acc, acc));
-    a0_squared = C_integrate_CC(f_a0_squared, -M, M, -L, L, acc2, acc2);
+    a0_dagger_a0 = std::real(C_integrate_CC(f_a0_dagger_a0, -M, M, -L, L, N1, N1));
+    a0_squared = C_integrate_CC(f_a0_squared, -M, M, -L, L, N2, N2);
 }

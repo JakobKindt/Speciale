@@ -1,6 +1,6 @@
-CXXFLAGS = -Wall -Wextra -std=c++23 -O
-LINK.o = $(CXX) $(LDFLAGS) # This does the same a the line below
-LDLIBS = -lstdc++ -lm #L is for link
+# CXXFLAGS = -Wall -Wextra -std=c++23 -O
+# LINK.o = $(CXX) $(LDFLAGS) # This does the same a the line below
+# LDLIBS = -lstdc++ -lm #L is for link
 
 all: Out.txt data.svg intensities.svg
 
