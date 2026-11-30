@@ -139,7 +139,6 @@ cdMat Propagator::realtime_propagator(cdVec & wavefunctions,const dVec & E_field
                 for(int k=0;k<N_points;k++) {
                     wavefunctions[offset+k] *= mask[k];
                 }
-
             }
 
         }
