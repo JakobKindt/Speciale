@@ -171,7 +171,7 @@ void RABBIT::P_RABBIT_phis(double k, dVec& phis){
         wavefunctions = wavefunctions_copy;
         phi = phis[s];
         // E_field = E_field(omega_0, amp, phi, m, N_XUV, amp_XUV_times_omega/N_XUV);
-        E_field = Fields_RABBIT(omega_0, amp, phi, m, N_XUV, amp_XUV_times_omega/N_XUV);
+        E_field = Fields_RABBIT(omega_0, amp, phi, m, N_XUV, amp_XUV_times_omega);
         // do realtime propagation.
         std::cout << "Beginning propagation for phi = " << phi << "\n";
         // cdMat currents = propagator.realtime_propagator(wavefunctions, Es, dt, how_often_save, true, currents_name);
@@ -196,7 +196,7 @@ void RABBIT::P_RABBIT_amps(double k, dVec& amps){
         amp = amps[s];
         std::string currents_name = "Change later";
         // E_field = E_field(omega_0, amp, phi, m, N_XUV, amp_XUV_times_omega/N_XUV);
-        E_field = Fields_RABBIT(omega_0, amp, phi, m, N_XUV, amp_XUV_times_omega/N_XUV);
+        E_field = Fields_RABBIT(omega_0, amp, phi, m, N_XUV, amp_XUV_times_omega);
 
         // do realtime propagation.
         std::cout << "Beginning propagation for amp = " << amp << "\n";
@@ -235,7 +235,7 @@ double RABBIT::intensity(double k){ // One should be able to determine what the 
         re = std::real(z); im = std::imag(z);
         std::complex<double> beta = alpha_0 + (su*cos_2*re - sv*sin_2*im) + comp_i*(su*sin_2*re + sv*cos_2*im);
         // E_field = E_field(omega_0, beta, phi, m, N_XUV, amp_XUV_times_omega/N_XUV); // The electric field has to be different.
-        E_field = Fields_RABBIT(omega_0, std::abs(beta), phi, m, N_XUV, amp_XUV_times_omega/N_XUV); // The electric field has to be different.
+        E_field = Fields_RABBIT(omega_0, std::abs(beta), phi, m, N_XUV, amp_XUV_times_omega); // The electric field has to be different.
         std::cout << "Beginning propagation for beta = " << beta << "\n";
         RABBIT_realtime_propagator(); // Only the name has to change
         std::cout << "Propagation finished \n \n";
@@ -243,14 +243,15 @@ double RABBIT::intensity(double k){ // One should be able to determine what the 
         
     double I = std::real(integrate_CC(func_I, -M, M, -L, L, N1, N1));
     // E_field = E_field(omega_0, amp, phi, m, N_XUV, amp_XUV_times_omega/N_XUV);
-    E_field = Fields_RABBIT(omega_0, amp, phi, m, N_XUV, amp_XUV_times_omega/N_XUV);
+    E_field = Fields_RABBIT(omega_0, amp, phi, m, N_XUV, amp_XUV_times_omega);
     return I;
 }
 
 
 void RABBIT::RABBIT_realtime_propagator(){
     wavefunctions = wavefunctions_copy;
-    Es = E_field.compute_E_field(dt, env, env_param1, env_param2, env_param3, env_param4, 0);
+    Es = E_field.compute_E_field(dt, env, env_param1, env_param2, env_param3, env_param4, N_after);
+    save_vector_to_txt(Es, name + "Es XUV");
     cdMat currents = propagator.realtime_propagator(wavefunctions, Es, dt, how_often_save, true, name); // Only the name has to change
 }
 

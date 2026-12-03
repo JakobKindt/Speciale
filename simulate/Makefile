@@ -16,17 +16,17 @@ Out.txt : main
 
 # Save_files.o : Save_files.cpp Save_files.h Types.h
 
-main : main.o Propagator_helper_functions.o Save_files.o Propagator_imaginarytime_propagator.o Propagator_realtime_propagator.o Volkov.o hf.o
+main : main.o Propagator_helper_functions.o Save_files.o Propagator_imaginarytime_propagator.o Propagator_realtime_propagator.o RABBIT.o hf.o
 
-main.o : main.cpp Fields.h Types.h Diagonalizer.h Potential.h Propagator.h Save_files.h hf.h Volkov.h
+main.o : main.cpp Fields.h Types.h Diagonalizer.h Potential.h Propagator.h Save_files.h hf.h RABBIT.h
 
 hf : hf.o
 
 hf.o : hf.cc hf.h
 
-Volkov : Volkov.o Save_files.o hf.o Propagator_realtime_propagator.o
+RABBIT : RABBIT.o Save_files.o hf.o Propagator_realtime_propagator.o
 
-Volkov.o : Volkov.cc Volkov.h Fields.h Types.h Save_files.h hf.h Propagator.h
+RABBIT.o : RABBIT.cc RABBIT.h Fields.h Types.h Save_files.h hf.h Propagator.h
 
 Propagator_helper_functions : Propagator_helper_functions.o
 

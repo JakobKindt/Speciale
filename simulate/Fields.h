@@ -161,6 +161,7 @@ class Fields_RABBIT {
             for (int i = 0; i < N_XUV; ++i){
                 omega_XUV = omega*(order_l + 2*i);
                 A_amp_XUV = A_amp_XUV_/omega_XUV;
+                amp_XUV = A_amp_XUV*omega_XUV;
                 T_XUV = 2*pi/omega_XUV;
                 omegas.push_back(omega_XUV);
                 A_amps.push_back(A_amp_XUV);
@@ -181,33 +182,7 @@ class Fields_RABBIT {
                 double total_time = (2*env_param1 + env_param2 + N_after)*T;
                 int N_time = static_cast<int>( total_time/dt + 1);
                 Es = E_sin_squared(dt, N_time, env_param1, env_param2, env_param3, env_param4);
-                // double total_time_XUV_l = (2*env_param3 + env_param4)*T_l;
-                // int N_time_XUV_l = static_cast<int>( total_time_XUV_l/dt + 1);
-                // double total_time_XUV_u = (2*env_param3 + env_param4)*T_u;
-                // int N_time_XUV_u = static_cast<int>( total_time_XUV_u/dt + 1);
-                // Es = E_sin_squared(dt, N_time, N_time_XUV_l, N_time_XUV_u, env_param1, env_param2, env_param3, env_param4);
             }
-            // else if (env_name == "gauss") {
-            //     // Gaussian envelope
-            //     // env_param1 = mean/T, env_param2 is not used
-            //     // Pulse is taken from 0 to 2*mean
-            //     // standard deviation is set to mean/3 such that we simulate from μ-3σ = 0 to μ+3σ = 2μ
-            //     // ikke blevet testet
-            //     double mu = env_param1*T;
-            //     double sigma = env_param1/3*T;
-            //     double mu_XUV = env_param3*T; // FIX THIS LATER - Not T !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-            //     double sigma_XUV = env_param1/3*T;
-            //     double total_time =2*mu+N_after*T;
-            //     int N_time = static_cast<int>( total_time/dt+1);
-            //     Es = E_gauss(dt, N_time, mu, sigma, mu_XUV, sigma_XUV);
-            // }
-            // else if (env_name == "lin") {
-            //     // linear turnon envelope
-            //     // env_param1 = number_of_turnon_cycles, env_param2 = number_of_top_cycles
-            //     double total_time = (2*env_param1+env_param2+N_after)*T;
-            //     int N_time = static_cast<int>( total_time/dt+1);
-            //     Es = E_lin(dt, N_time, env_param1, env_param2);
-            // }
             else throw std::invalid_argument("Envelope name not recognized");
 
             return Es;
@@ -215,12 +190,13 @@ class Fields_RABBIT {
 
     // E=-dA/dt computed analytically with sin^2 plateau pulse
     // dVec E_sin_squared(double &dt, int &N_time, int& N_time_XUV_l, int& N_time_XUV_u, double &N_on, double &N_top, double& N_on_XUV, double& N_top_XUV) {
-    dVec E_sin_squared(double &dt, int &N_time, double &N_on, double &N_top, double& N_on_XUV, double& N_top_XUV) {
+    dVec E_sin_squared(double &dt, int &N_time, double N_on, double N_top, double N_on_XUV, double N_top_XUV) {
             dVec result(N_time);
             double N_center = N_top/2 + N_on;
             for (int i = 0; i < N_time; i++) {
                 double t = (i + 0.5)*dt;
-                for (int j = 0; j <= N_XUV; ++j){
+                for (int j = 0; j <= N_XUV; j++){
+                    N_top_XUV = double(std::floor(N_top*T/Ts[j] - 1));
                     double t_0 = N_center*T - (N_on_XUV + N_top_XUV/2.)*Ts[j] + tau;
                     if (t - tau < N_center*T - (N_on_XUV + N_top_XUV/2.)*Ts[j]){}
                     else if (t - tau < N_center*T - N_top_XUV*Ts[j]/2.){ // Adjust this later to be something like t - t_0
@@ -241,7 +217,6 @@ class Fields_RABBIT {
                     }
                     // else {result[i] = 0;}
                 }
-
                 if (t < N_on*T) {
                     result[i] += -A_amp*(
                                 pi/(N_on*T)*sin(pi/(2*N_on*T)*t)*cos(pi/(2*N_on*T)*t)*sin(omega*t + phi)
@@ -262,7 +237,7 @@ class Fields_RABBIT {
         }
 
     // A(t) computed analytically with sin^2 plateau pulse
-    dVec A_sin_squared(double &dt, double &N_on, double &N_top, double& N_on_XUV, double& N_top_XUV, int N_after = 0) {
+    dVec A_sin_squared(double &dt, double N_on, double N_top, double N_on_XUV, double N_top_XUV, int N_after = 0) {
             double total_time = (2*N_on + N_top + N_after)*T;
             int N_time = static_cast<int>( total_time/dt + 1);
             dVec result(N_time);
@@ -270,6 +245,7 @@ class Fields_RABBIT {
             for (int i = 0; i < N_time; i++) {
                 double t = (i + 0.5)*dt;
                 for (int j = 0; j <= N_XUV; ++j){
+                    N_top_XUV = double(std::floor(N_top*T/Ts[j] - 1));
                     double t_0 = N_center*T - (N_on_XUV + N_top_XUV/2.)*Ts[j] + tau; // Beginning of XUV, right?
                     if (t - tau < N_center*T - (N_on_XUV + N_top_XUV/2.)*Ts[j]){}
                     else if (t - tau < N_center*T - N_top_XUV*Ts[j]/2.){
@@ -300,7 +276,7 @@ class Fields_RABBIT {
         }
 
     // Integral of A computed analytically
-    dVec int_A_sin_squared(double &dt, double &N_on, double &N_top, double& N_on_XUV, double& N_top_XUV, int N_after = 0) {
+    dVec int_A_sin_squared(double &dt, double N_on, double N_top, double N_on_XUV, double N_top_XUV, int N_after = 0) {
         double total_time = (2*N_on + N_top + N_after)*T;
         int N_time = static_cast<int>( total_time/dt + 1);
         dVec result(N_time);
@@ -308,6 +284,7 @@ class Fields_RABBIT {
         for (int i = 0; i < N_time; i++) { // Sum has to start at i = 1 and then calculate first value manually
             double t = (i + 0.5)*dt;
             for (int j = 0; j <= N_XUV; ++j){
+                N_top_XUV = double(std::floor(N_top*T/Ts[j] - 1));
                 double t_0 = N_center*T - (N_on_XUV + N_top_XUV/2.)*Ts[j] + tau;
                 double w = pi/(2*N_on_XUV*Ts[j]);
 
@@ -354,42 +331,6 @@ class Fields_RABBIT {
         }
         return result;
     }
-
-    // // E=-dA/dt computed analytically with  gauss pulse
-    // dVec E_gauss(double &dt, int &N_time, double & mu, double & sigma, double& mu_XUV, double& sigma_XUV) {
-    //         dVec result(N_time);
-
-    //         for (int i = 0; i < N_time; i++) {
-    //             double t = (i + 0.5)*dt;
-    //             result[i] = -A_amp/(sigma*sqrt(2*pi))*exp(-0.5*pow(t - mu, 2)/pow(sigma, 2))*(
-    //                         - (t - mu)/pow(sigma, 2)*sin(omega*t + phi) + omega*cos(omega*t + phi));
-    //                         // -A_amp_l/(sigma_XUV*sqrt(2*pi))*exp(-0.5*pow(t - mu_XUV, 2)/pow(sigma_XUV, 2))*(
-    //                         // - (t - mu_XUV)/pow(sigma_XUV, 2)*sin(omega_l*t) + omega_l*cos(omega_l*t))
-    //                         // -A_amp_u/(sigma_XUV*sqrt(2*pi))*exp(-0.5*pow(t - mu_XUV, 2)/pow(sigma_XUV, 2))*(
-    //                         // - (t - mu_XUV)/pow(sigma_XUV, 2)*sin(omega_u*t) + omega_u*cos(omega_u*t));
-    //         }
-    //         return result;
-    //     }
-
-    // // E(t) computed with linear plateau puls
-    // dVec E_lin(double &dt, int &N_time, double &N_on, double &N_top) {
-    //         dVec result(N_time);
-
-    //         for (int i = 0; i < N_time; i++) {
-    //             double t = (i + 0.5)*dt;
-    //             if (t < N_on*T) {
-    //                 result[i] = amp*sin(omega*t + phi)*t/(N_on*T);
-    //             }
-    //             else if (t < (N_top + N_on)*T) {
-    //                 result[i] = amp*sin(omega*t + phi);
-    //             }
-    //             else if (t < (2*N_on + N_top)*T) {
-    //                 result[i] = amp*sin(omega*t + phi)*(-t/(N_on*T)+(2*N_on + N_top)/N_on);
-    //             }
-    //             else result[i] = 0.;
-    //         }
-    //         return result;
-    //     }
 };
 
 

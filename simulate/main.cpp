@@ -124,7 +124,9 @@ int main(int argc,char *argv[]) {
     amp = 0.053;
     omega = 0.054755;
     env_param1 = 5;
-    env_param2 = 30;
+    double T = 2*pi/omega;
+    env_param2 = double(std::ceil(3000/T) + 1); // Gets the amount of peaks at the top for a time of 3000 a.u.
+    std::cout << "N_top = " << env_param2 << "\n";
     double env_param3 = 3;
     double env_param4 = 8;
     dt = 0.02;
@@ -212,90 +214,28 @@ int main(int argc,char *argv[]) {
 
 
     // // Used for RABBIT
-    // int mask_first_index = propagator.mask_first_index, mask_final_index = propagator.mask_final_index;
-    // double x_l = xs[mask_first_index], x_r = xs[mask_final_index];
     // // instantiate an electric field calculator object
-    // int m = 7;
+    int m = 7;
 
     // // Some parameters from Busto
-    // double omega_0 = 0.057;
-    // double n = 1e16, varepsilon_0 = 0.5, epsilon_0 = 1, V = omega_0/(2*epsilon_0*1e-24); // roughly 800 nm
-    // std::function<double(double)> f = [&](double omega){return std::sqrt(omega/(2*epsilon_0*V));};
-    // double omega_a = m*omega_0, omega_e = omega_a + 2*omega_0, fa = f(omega_a), fe = f(omega_e), f0 = f(omega_0);
-
-
-    // // Some parameters from Busto
-    // double omega_0 = 0.057;
-    // double conversion_factor_for_intensity = 3.51e16;
-    // // amp = 1e9/conversion_factor_for_intensity/omega_0; // This is not exact
-    // // double amp_XUV_times_omega = 1e7/conversion_factor_for_intensity;
-    // amp = 0.053;
-    // // amp = 0;
-    // double amp_XUV_times_omega = amp;
-    
-
-    // // Vector potential amplitude
-	// // double A_amp = amp/omega_0;
-    // // CEP just 0
-    // int N_XUV = 9; // How many XUV orders there are
-    // double k = 2.93; // Corresponds to an energy of 4.29245 where a peak occurs 
-
-    // dVec phis = linspace(0, 2*pi, 100);
-    // double phi;
-    // dVec Ps;
-    // cdVec wavefunctions_copy = wavefunctions;
-    // for (int s = 0; s < (int)phis.size(); ++s){
-    //     wavefunctions = wavefunctions_copy;
-    //     phi = phis[s];
-    //     // Save currents to file called "currents"
-    //     std::string currents_name = "j_env" + env
-    //                                 + "F" + double_to_string(amp,3)
-    //                                 + "w" + double_to_string(omega,3) + "paramA" + double_to_string(env_param1,0)
-    //                                 + "paramB" + double_to_string(env_param2,0) + "Nwav" + std::to_string(N_wavefunctions)
-    //                                 + "dt" + double_to_string(dt,3) + "save" + std::to_string(how_often_save)
-    //                                 + "eps" + double_to_string(epsilon,3) + "xmax" + double_to_string(x_max,0)
-    //                                 + "Nx" + std::to_string(N_points) + "mask" + double_to_string(mask_start,2)
-    //                                 + "m" + std::to_string(m) + "phi" + double_to_string(phi, 4)
-    //                                 + "N_XUV" + std::to_string(N_XUV) + "k" + double_to_string(k, 3);
-    //     if (N_after_pulse!= 0) currents_name = currents_name+"Nafter"+std::to_string(N_after_pulse);
-
-    //     Fields_RABBIT E_field(omega_0, amp, phi, m, N_XUV, amp_XUV_times_omega/N_XUV);
-
-    //     // Compute vector of electric field
-    //     dVec Es = E_field.compute_E_field(dt, env, env_param1, env_param2, env_param3, env_param4, 0);
-
-    //     // do realtime propagation.
-    //     std::cout << "Beginning propagation for phi = " << phi << "\n";
-    //     cdMat currents = propagator.realtime_propagator(wavefunctions, Es, dt, how_often_save, true, currents_name);
-    //     std::cout << "Propagation finished \n \n";
-
-
-
-
-
-    amp = 0.053;
-    // amp = 0;
-    double amp_XUV_times_omega = amp;
+    // double n = 1e16; // roughly 800 nm
+    double conversion_factor_for_intensity = 3.51e16;
+    amp = 2e4/omega;
+    double amp_XUV_times_omega = std::sqrt(1e7/conversion_factor_for_intensity);
     std::string name = "Files/j_env" + env
                                 + "F" + double_to_string(amp,3)
                                 + "w" + double_to_string(omega,3) + "paramA" + double_to_string(env_param1,0)
                                 + "paramB" + double_to_string(env_param2,0) + "Nwav" + std::to_string(N_wavefunctions)
                                 + "dt" + double_to_string(dt,3) + "save" + std::to_string(how_often_save)
                                 + "eps" + double_to_string(epsilon,3) + "xmax" + double_to_string(x_max,0)
-                                + "Nx" + std::to_string(N_points) + "mask" + double_to_string(mask_start,2);
+                                + "Nx" + std::to_string(N_points) + "mask" + double_to_string(mask_start,2)
+                                + "m" + std::to_string(m) + "N_XUV" + std::to_string(N_XUV);
 
-    RABBIT rabbit(dt, propagator, env_param1, env_param2, env_param3, env_param4, wavefunctions, name, amp, amp_XUV_times_omega); //, N_after_ = 0)
+    RABBIT rabbit(dt, propagator, env_param1, env_param2, env_param3, env_param4, wavefunctions, name, amp, amp_XUV_times_omega, omega, m, N_XUV, N_after); //, N_after_ = 0)
 
 
     double k = 2.93; // Corresponds to an energy of 4.29245 where a peak occurs 
-    double ab = rabbit.P_RABBIT_Double_Value(k), a = rabbit.P_RABBIT_Singular_Value(k), b = rabbit.P_RABBIT_Singular_Value(-k);
-    std::cout << "ab = " << ab << ", a = " << a << ", b = " << b << ", ab - (a + b) = " << ab - (a + b) << ".\n";
-    // double a = rabbit.P_RABBIT_Singular_Value(k), b = rabbit.P_RABBIT_Singular_Value(-k);
-    // std::cout << "a = " << a << ", b = " << b << ".\n";
-    // double ab = rabbit.P_RABBIT_Double_Value(k), a = rabbit.P_RABBIT_Singular_Value(k), b = rabbit.P_RABBIT_Singular_Value(-k);
-    // std::cout << "ab = " << ab << ", a = " << a << ", b = " << b << "ab - (a + b) = " << ab - (a + b) << ".\n";
-    // double ab = rabbit.P_RABBIT_Double_Value(k, true);
-    // std::cout << "ab = " << ab << ".\n";
+
 
     // // From here on is RABBIT
 
