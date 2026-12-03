@@ -19,11 +19,10 @@ public:
     const cdVec wavefunctions_copy;
     double conversion_factor_for_intensity = 3.51e16;
     int how_often_save = 10000000;
-    double phi_ = 0;
     std::string env = "sin";
     
-    RABBIT(const double dt_, const Propagator& propagator_, const double& env_param1_, const double& env_param2_, const double& env_param3_, const double& env_param4_, const cdVec& wavefunctions_copy_, const std::string& name_, const double amp_, const double amp_XUV_times_omega_, const double& omega_0_ = 0.054755, const int m_ = 9, const int N_XUV_ = 9, const int N_after_ = 0):propagator(propagator_), E_field(omega_0_, amp_, phi_, m_, N_XUV_, amp_XUV_times_omega_), wavefunctions_copy(wavefunctions_copy_){
-        dt = dt_; env_param1 = env_param1_; env_param2 = env_param2_; env_param3 = env_param3_; env_param4 = env_param4_; 
+    RABBIT(const double dt_, const Propagator& propagator_, const double& env_param1_, const double& env_param2_, const double& env_param3_, const double& env_param4_, const cdVec& wavefunctions_copy_, const std::string& name_, const double amp_, const double amp_XUV_times_omega_, const double& omega_0_ = 0.054755, const int m_ = 9, const int N_XUV_ = 9, const int N_after_ = 0, double phi_ = 0):propagator(propagator_), E_field(omega_0_, amp_, phi_, m_, N_XUV_, amp_XUV_times_omega_), wavefunctions_copy(wavefunctions_copy_){
+        dt = dt_; env_param1 = env_param1_; env_param2 = env_param2_; env_param3 = env_param3_; env_param4 = env_param4_; phi = phi_;
         // const dVec wavefunctions_copy = wavefunctions_; // Can I have something like const wavefunctions_copy = wavefunctions? Is that saved after instantiasion? Would be nice.
         name = name_; N_after = N_after_;
         dVec xs = propagator.xs;

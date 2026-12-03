@@ -1,4 +1,13 @@
-#include "hf.h"
+#include"hf.h"
+#include<iomanip>
+
+// Function for converting doubles to strings, used for naming files
+std::string double_to_string(double &d,int number_of_decimals) {
+    std::ostringstream oss;
+    oss <<std::setprecision(number_of_decimals)<<std::fixed<<d;
+    std::string str = oss.str();
+    return str;
+}
 
 std::complex<double> integrate_trapezoid(std::function<std::complex<double>(double)> f, double a, double b, int N) // NaN indicates first call
 {

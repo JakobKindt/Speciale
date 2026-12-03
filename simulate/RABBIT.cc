@@ -1,4 +1,4 @@
-#include"Volkov.h"
+#include"RABBIT.h"
 #include"Fields.h"
 #include"Types.h"
 #include"Save_files.h"
@@ -29,11 +29,20 @@ cdVec RABBIT::Volkov(double k, double x){
 dVec RABBIT::P_RABBIT(dVec& ks){
     int N = ks.size();
     dVec spectrum(N);
-    
-    cdVec wavefunctions_l = read_complex_vector_from_binary(name + "tSURFFl");
-    cdVec wavefunctions_r = read_complex_vector_from_binary(name + "tSURFFr");
-    cdVec d_wavefunctions_l = read_complex_vector_from_binary(name + "tSURFFdl");
-    cdVec d_wavefunctions_r = read_complex_vector_from_binary(name + "tSURFFdr");
+    cdVec wavefunctions_l, wavefunctions_r, d_wavefunctions_l, d_wavefunctions_r;
+    try{
+        wavefunctions_l = read_complex_vector_from_binary(name + "tSURFFl");
+        wavefunctions_r = read_complex_vector_from_binary(name + "tSURFFr");
+        d_wavefunctions_l = read_complex_vector_from_binary(name + "tSURFFdl");
+        d_wavefunctions_r = read_complex_vector_from_binary(name + "tSURFFdr");
+    }
+    catch(...){
+        RABBIT_realtime_propagator();
+        wavefunctions_l = read_complex_vector_from_binary(name + "tSURFFl");
+        wavefunctions_r = read_complex_vector_from_binary(name + "tSURFFr");
+        d_wavefunctions_l = read_complex_vector_from_binary(name + "tSURFFdl");
+        d_wavefunctions_r = read_complex_vector_from_binary(name + "tSURFFdr");
+    }
 
     dVec A = E_field.A_sin_squared(dt, env_param1, env_param2, env_param3, env_param4, N_after);
     dVec A_int = E_field.int_A_sin_squared(dt, env_param1, env_param2, env_param3, env_param4, N_after);
@@ -167,9 +176,12 @@ double RABBIT::P_RABBIT_Double_Value(double k){ // P_RABBIT_Double_Value(k) = P_
 void RABBIT::P_RABBIT_phis(double k, dVec& phis){
     double phi_original = phi;
     Ps.clear();
+    std::string name_original = name;
     for (int s = 0; s < (int)phis.size(); ++s){
+        name = name_original;
         wavefunctions = wavefunctions_copy;
         phi = phis[s];
+        name += "phi" + double_to_string(phi, 4) + "k" +  double_to_string(k, 3);
         // E_field = E_field(omega_0, amp, phi, m, N_XUV, amp_XUV_times_omega/N_XUV);
         E_field = Fields_RABBIT(omega_0, amp, phi, m, N_XUV, amp_XUV_times_omega);
         // do realtime propagation.
@@ -178,13 +190,13 @@ void RABBIT::P_RABBIT_phis(double k, dVec& phis){
         RABBIT_realtime_propagator();
         std::cout << "Propagation finished \n \n";
         
-        double P_l = P_RABBIT_Singular_Value(-k);
-        double P_r = P_RABBIT_Singular_Value(k);
-        Ps.push_back(P_l + P_r);
+        double P = P_RABBIT_Double_Value(k);
+        Ps.push_back(P);
     }
     std::string Ps_name = "Ps_phis"; // Only the name has to change
     save_vector_to_txt(Ps, Ps_name);
     phi = phi_original;
+    name = name_original;
 }
 
 
@@ -251,7 +263,7 @@ double RABBIT::intensity(double k){ // One should be able to determine what the 
 void RABBIT::RABBIT_realtime_propagator(){
     wavefunctions = wavefunctions_copy;
     Es = E_field.compute_E_field(dt, env, env_param1, env_param2, env_param3, env_param4, N_after);
-    save_vector_to_txt(Es, name + "Es XUV");
+    // save_vector_to_txt(Es, name + "Es XUV");
     cdMat currents = propagator.realtime_propagator(wavefunctions, Es, dt, how_often_save, true, name); // Only the name has to change
 }
 

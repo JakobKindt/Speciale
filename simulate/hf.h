@@ -4,6 +4,7 @@
 #include<functional>
 #include<limits>
 #include<complex>
+#include<string>
 #include"Types.h"
 
 template <typename T> inline T integrate_trapezoid(std::vector<T>& phi, double dx) // Is templated such that it can integrate both complex and doubles
@@ -16,6 +17,8 @@ template <typename T> inline T integrate_trapezoid(std::vector<T>& phi, double d
     }
     return sum*dx;
 };
+
+std::string double_to_string(double &d, int number_of_decimals);
 
 std::complex<double> integrate_C(const std::function<std::complex<double>(double)>& f, double a, double b, int N);
 std::complex<double> integrate_CC(const std::function<std::complex<double>(std::complex<double>)>& f, double a1, double b1, double a2, double b2, int N, int M);
